@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>CyberGuard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 360px;
+      min-height: 200px;
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f0f0f;
+      color: #f0f0f0;
+    }
+    header {
+      background: #1a1a1a;
+      border-bottom: 1px solid #2a2a2a;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 { font-size: 1em; color: #fff; flex: 1; }
+    header .version { font-size: 0.7em; color: #444; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: #222;
+      border-bottom: 1px solid #2a2a2a;
+    }
+    .stat {
+      background: #141414;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat .num { font-size: 1.3em; font-weight: bold; color: #ff5555; }
+    .stat .label { font-size: 0.65em; color: #555; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .log-header {
+      padding: 10px 16px 5px;
+      font-size: 0.7em;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    #logList {
+      list-style: none;
+      max-height: 230px;
+      overflow-y: auto;
+      padding: 0 8px 8px;
+    }
+    #logList li {
+      padding: 7px 10px;
+      margin-bottom: 3px;
+      border-radius: 5px;
+      font-size: 0.78em;
+      background: #141414;
+      border-left: 3px solid #333;
+    }
+    #logList li.redirect            { border-color: #ff8c42; }
+    #logList li.popup-blocked       { border-color: #ff4444; }
+    #logList li.popup-window-blocked{ border-color: #cc2222; }
+    #logList li.adRequest           { border-color: #3a7bff; }
+    .row-top { display: flex; justify-content: space-between; margin-bottom: 3px; }
+    .tag { font-weight: 600; color: #ccc; }
+    .time { color: #444; }
+    .url { color: #666; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .empty { padding: 28px; text-align: center; color: #444; font-size: 0.82em; line-height: 1.6; }
+    .clear-btn {
+      width: 100%;
+      padding: 9px;
+      background: #141414;
+      border: none;
+      border-top: 1px solid #2a2a2a;
+      color: #555;
+      cursor: pointer;
+      font-size: 0.78em;
+    }
+    .clear-btn:hover { background: #1e1e1e; color: #888; }
+    .remote-btn {
+      width: 100%;
+      padding: 9px;
+      background: rgba(232,255,71,0.06);
+      border: none;
+      border-top: 1px solid #2a2a2a;
+      color: #e8ff47;
+      cursor: pointer;
+      font-size: 0.78em;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .remote-btn:hover { background: rgba(232,255,71,0.12); }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <span>🛡️</span>
+    <h1>CyberGuard</h1>
+    <span class="version">v1.2</span>
+  </header>
+  <div class="stats">
+    <div class="stat"><div class="num" id="countAds">0</div><div class="label">Ads</div></div>
+    <div class="stat"><div class="num" id="countRedirect">0</div><div class="label">Redirects</div></div>
+    <div class="stat"><div class="num" id="countPopup">0</div><div class="label">Popups</div></div>
+    <div class="stat"><div class="num" id="countTotal">0</div><div class="label">Total</div></div>
+  </div>
+  <div class="log-header">Recent Activity</div>
+  <ul id="logList"></ul>
+  <button class="clear-btn" id="clearBtn">Clear All Logs &amp; Reset Counters</button>
+  <button class="remote-btn" id="remoteBtn">🎮 Open Video Remote</button>
+  <script src="popup.js"></script>
+</body>
+</html>
