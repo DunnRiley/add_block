@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kiosk Hub</title>
+    <style>
+        body {
+            background-color: #111;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 100px;
+        }
+
+        h1 {
+            margin-bottom: 50px;
+        }
+
+        .btn {
+            background-color: #e50914;
+            border: none;
+            padding: 20px 40px;
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+
+        .btn:hover {
+            background-color: #b20710;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Media Hub</h1>
+
+    <button class="btn" onclick="openNetflix()">
+        Netflix
+    </button>
+
+    <script>
+        function openNetflix() {
+            window.location.href = "https://www.netflix.com/";
+        }
+    </script>
+
+</body>
+</html>
