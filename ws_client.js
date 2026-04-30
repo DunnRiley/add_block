@@ -80,7 +80,50 @@
     }
   }
 
-  // ── Tiny on-screen display so you know commands are landing ────────────────
+  // ── Keyboard shortcuts ────────────────────────────────────────────────────
+  // Only fires when the user isn't typing in an input/textarea.
+  // Keys work whether or not the Python bridge is running.
+  const KEY_MAP = {
+    "Space":       { cmd: { action: "play_pause" },                  osd: null },         // OSD set dynamically
+    "KeyK":        { cmd: { action: "play_pause" },                  osd: null },
+    "KeyF":        { cmd: { action: "fullscreen" },                  osd: "⛶ Fullscreen" },
+    "KeyM":        { cmd: { action: "mute" },                        osd: null },         // OSD set dynamically
+    "KeyR":        { cmd: { action: "reload_page" },                 osd: "↺ Reload" },
+    "ArrowLeft":   { cmd: { action: "seek", seconds: -10 },          osd: "↺ −10s" },
+    "ArrowRight":  { cmd: { action: "seek", seconds: 10 },           osd: "↻ +10s" },
+    "KeyJ":        { cmd: { action: "seek", seconds: -10 },          osd: "↺ −10s" },
+    "KeyL":        { cmd: { action: "seek", seconds: 10 },           osd: "↻ +10s" },
+    "ArrowUp":     { cmd: { action: "volume", delta: 0.1 },          osd: "🔊 +10%" },
+    "ArrowDown":   { cmd: { action: "volume", delta: -0.1 },         osd: "🔉 −10%" },
+    "Comma":       { cmd: { action: "speed_step", direction: -1 },   osd: null },         // OSD set in execute()
+    "Period":      { cmd: { action: "speed_step", direction:  1 },   osd: null },
+  };
+
+  document.addEventListener("keydown", (e) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || document.activeElement?.isContentEditable) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    const entry = KEY_MAP[e.code];
+    if (!entry) return;
+    e.preventDefault();
+    e.stopPropagation();
+
+    execute(entry.cmd);
+
+    // Dynamic OSD labels for toggle actions
+    const video = getVideo();
+    if (entry.osd) {
+      showOSD(entry.osd);
+    } else if (entry.cmd.action === "play_pause" && video) {
+      // show opposite of current state (what it's about to become)
+      showOSD(video.paused ? "▶ Play" : "⏸ Pause");
+    } else if (entry.cmd.action === "mute" && video) {
+      showOSD(video.muted ? "🔊 Unmute" : "🔇 Mute");
+    }
+  }, true);
+
+  // ── Tiny on-screen display
   let osdTimer = null;
   function showOSD(text) {
     let osd = document.getElementById("__cg_osd");
