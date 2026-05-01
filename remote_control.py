@@ -17,37 +17,37 @@ while True:
     print("Received:", line)
 
     # Map your remote buttons here
-    if line == "69":
+    if line == "64":
         os.system("playerctl play-pause")
 
-    elif line == "70":
+    elif line == "67":
         os.system("playerctl next")
 
-    elif line == "71":
+    elif line == "68":
         os.system("playerctl previous")
 
-    elif line == "90":
+    elif line == "69":
         print("Shutdown triggered")
         os.system("sudo shutdown now")
 
      # Navigation mapping
-    elif line == "2":
+    elif line == "24":
         os.system("xdotool key Up")
 
-    elif line == "8":
+    elif line == "82":
         os.system("xdotool key Down")
 
-    elif line == "4":
+    elif line == "8":
         os.system("xdotool key Left")
 
-    elif line == "6":
+    elif line == "90":
         os.system("xdotool key Right")
 
-    elif line == "5":
+    elif line == "28":
         os.system("xdotool key Return")
 
-    elif line == "0":
+    elif line == "22":
         os.system("xdotool key Tab")
 
-    elif line == "POWER":
-        os.system("sudo shutdown now")      
+    elif line == "74":
+        os.system("xdotool key Space")      
