@@ -48,3 +48,6 @@ while True:
 
     elif line == "0":
         os.system("xdotool key Tab")
+
+    elif line == "POWER":
+        os.system("sudo shutdown now")      
