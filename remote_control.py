@@ -29,3 +29,22 @@ while True:
     elif line == "90":
         print("Shutdown triggered")
         os.system("sudo shutdown now")
+
+     # Navigation mapping
+    elif line == "2":
+        os.system("xdotool key Up")
+
+    elif line == "8":
+        os.system("xdotool key Down")
+
+    elif line == "4":
+        os.system("xdotool key Left")
+
+    elif line == "6":
+        os.system("xdotool key Right")
+
+    elif line == "5":
+        os.system("xdotool key Return")
+
+    elif line == "0":
+        os.system("xdotool key Tab")
