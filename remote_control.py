@@ -1,72 +1,67 @@
 import serial
-import subprocess
+import uinput
 import time
 
 PORT = "/dev/ttyACM0"
 BAUD = 9600
 
-ser = serial.Serial(PORT, BAUD, timeout=1)
+# Define all the keys we'll need
+KEYS = (
+    uinput.KEY_UP,
+    uinput.KEY_DOWN,
+    uinput.KEY_LEFT,
+    uinput.KEY_RIGHT,
+    uinput.KEY_ENTER,
+    uinput.KEY_TAB,
+    uinput.KEY_SPACE,
+    uinput.KEY_PLAYPAUSE,
+    uinput.KEY_NEXTSONG,
+    uinput.KEY_PREVIOUSSONG,
+)
 
-print("Remote controller running...")
+def press(device, key):
+    """Simulate a full key press and release."""
+    device.emit_click(key)
+    time.sleep(0.05)
 
-def send_key(key):
-    """Send a keystroke to the currently focused window."""
-    subprocess.run(
-        ["xdotool", "key", "--clearmodifiers", "--window", "getactivewindow", key],
-        check=False
-    )
+# Button code -> action
+BUTTON_MAP = {
+    "64": lambda d: press(d, uinput.KEY_PLAYPAUSE),
+    "67": lambda d: press(d, uinput.KEY_NEXTSONG),
+    "68": lambda d: press(d, uinput.KEY_PREVIOUSSONG),
+    "24": lambda d: press(d, uinput.KEY_UP),
+    "82": lambda d: press(d, uinput.KEY_DOWN),
+    "8":  lambda d: press(d, uinput.KEY_LEFT),
+    "90": lambda d: press(d, uinput.KEY_RIGHT),
+    "28": lambda d: press(d, uinput.KEY_ENTER),
+    "22": lambda d: press(d, uinput.KEY_TAB),
+    "74": lambda d: press(d, uinput.KEY_SPACE),
+}
 
-def send_key_focused(key):
-    """Fallback: get focused window ID first, then send key."""
-    try:
-        win_id = subprocess.check_output(["xdotool", "getactivewindow"]).strip()
-        subprocess.run(["xdotool", "key", "--window", win_id.decode(), key], check=False)
-    except subprocess.CalledProcessError:
-        # Last resort fallback
-        subprocess.run(["xdotool", "key", key], check=False)
+print("Remote controller starting...")
 
-while True:
-    line = ser.readline().decode(errors="ignore").strip()
+with uinput.Device(KEYS, name="ir-remote") as device:
+    print("Virtual keyboard created. Listening on", PORT)
+    time.sleep(0.5)  # Give the device a moment to register with the OS
 
-    if not line:
-        continue
+    ser = serial.Serial(PORT, BAUD, timeout=1)
 
-    print("Received:", line)
+    while True:
+        line = ser.readline().decode(errors="ignore").strip()
 
-    # Media controls
-    if line == "64":
-        subprocess.run(["playerctl", "play-pause"], check=False)
+        if not line:
+            continue
 
-    elif line == "67":
-        subprocess.run(["playerctl", "next"], check=False)
+        print("Received:", line)
 
-    elif line == "68":
-        subprocess.run(["playerctl", "previous"], check=False)
+        if line == "69":
+            import subprocess
+            print("Shutdown triggered")
+            subprocess.run(["sudo", "shutdown", "now"])
+            break
 
-    elif line == "69":
-        print("Shutdown triggered")
-        subprocess.run(["sudo", "shutdown", "now"], check=False)
-
-    # Navigation
-    elif line == "24":
-        send_key("Up")
-
-    elif line == "82":
-        send_key("Down")
-
-    elif line == "8":
-        send_key("Left")
-
-    elif line == "90":
-        send_key("Right")
-
-    elif line == "28":
-        send_key("Return")
-
-    elif line == "22":
-        send_key("Tab")
-
-    elif line == "74":
-        send_key("space")
-
-    time.sleep(0.05)  # Small debounce to avoid key repeat flooding
+        action = BUTTON_MAP.get(line)
+        if action:
+            action(device)
+        else:
+            print(f"  (no mapping for '{line}')")
