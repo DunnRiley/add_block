@@ -4,36 +4,23 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Media Hub</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-
 <script src="https://unpkg.com/lucide@latest"></script>
-
 <style>
 :root {
   --bg: #0f1115;
   --surface: #151922;
   --surface2: #1b2130;
-
   --border: rgba(255,255,255,0.06);
-
   --text: #e6e6e6;
   --muted: #8b93a7;
-
-  /* system colors (dynamic feel) */
-  --cool: #4aa3ff;   /* idle */
-  --good: #5fbf7f;   /* healthy */
-  --warm: #e0a85c;   /* warming */
-  --hot:  #e05c5c;   /* danger */
+  --cool: #4aa3ff;
+  --good: #5fbf7f;
+  --warm: #e0a85c;
+  --hot:  #e05c5c;
 }
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
+* { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   font-family: "Inter", sans-serif;
   background: var(--bg);
@@ -42,8 +29,6 @@ body {
   letter-spacing: 0.2px;
   overflow-x: hidden;
 }
-
-/* subtle ambient */
 body::before {
   content: "";
   position: fixed;
@@ -53,7 +38,6 @@ body::before {
     radial-gradient(circle at 80% 90%, rgba(255,255,255,0.02), transparent 50%);
   pointer-events: none;
 }
-
 .wrapper {
   width: 100%;
   min-height: 100vh;
@@ -62,42 +46,21 @@ body::before {
   flex-direction: column;
   gap: 36px;
 }
-
-/* HEADER */
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
+.logo { display: flex; align-items: center; gap: 12px; }
 .logo-icon {
-  width: 38px;
-  height: 38px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 38px; height: 38px;
+  display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--border);
   border-radius: 10px;
   color: var(--muted);
 }
-
-h1 {
-  font-size: 1.2rem;
-  font-weight: 500;
-}
-
-.clock {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-/* SECTION */
+h1 { font-size: 1.2rem; font-weight: 500; }
+.clock { color: var(--muted); font-size: 0.9rem; }
 .section-label {
   font-size: 0.7rem;
   letter-spacing: 2px;
@@ -105,117 +68,91 @@ h1 {
   color: var(--muted);
   margin-bottom: 14px;
 }
-
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-/* GRID */
-.stream-grid,
-.discover-grid {
-  display: grid;
-  gap: 16px;
-}
-
-.stream-grid {
-  grid-template-columns: repeat(4, 1fr);
-}
-
-.discover-grid {
-  grid-template-columns: repeat(5, 1fr);
-}
-
-/* CARDS */
-.stream-card,
-.discover-card {
+.section { display: flex; flex-direction: column; gap: 14px; }
+.stream-grid, .discover-grid { display: grid; gap: 16px; }
+.stream-grid   { grid-template-columns: repeat(4, 1fr); }
+.discover-grid { grid-template-columns: repeat(5, 1fr); }
+.stream-card, .discover-card {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 20px 14px;
-
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-
   text-decoration: none;
   color: var(--text);
-
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
-
-.stream-card:hover,
-.discover-card:hover {
+.stream-card:hover, .discover-card:hover {
   transform: translateY(-1px);
   border-color: rgba(255,255,255,0.12);
 }
-
-.stream-card:active,
-.discover-card:active {
-  transform: translateY(1px);
-}
-
-/* ICONS */
-.icon {
-  width: 20px;
-  height: 20px;
-  stroke: var(--muted);
-  stroke-width: 1.6;
-}
-
-.label {
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-
-.sub {
-  font-size: 0.7rem;
-  color: var(--muted);
-}
-
-/* SYSTEM PANEL */
+.stream-card:active, .discover-card:active { transform: translateY(1px); }
+.icon { width: 20px; height: 20px; stroke: var(--muted); stroke-width: 1.6; }
+.label { font-size: 0.8rem; font-weight: 500; }
+.sub { font-size: 0.7rem; color: var(--muted); }
 .system {
   background: var(--surface2);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 14px 16px;
-
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
+.temp-bar { display: flex; align-items: center; gap: 10px; }
+.temp-dot { width: 10px; height: 10px; border-radius: 50%; }
+.temp-text { font-size: 0.8rem; color: var(--muted); }
 
-.temp-bar {
+/* Search bar */
+.search-row { display: flex; gap: 10px; align-items: center; }
+.search-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  padding: 0 16px;
+  height: 48px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-input:focus { border-color: rgba(255,255,255,0.2); }
+.search-input::placeholder { color: var(--muted); }
+.search-btn {
   display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 0 20px;
+  height: 48px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.1s;
+  white-space: nowrap;
 }
-
-.temp-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.temp-text {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
+.search-btn:hover { border-color: rgba(255,255,255,0.18); }
+.search-btn:active { transform: scale(0.97); }
 </style>
 </head>
-
 <body>
-
 <div class="wrapper">
 
 <header>
   <div class="logo">
-    <div class="logo-icon">
-      <i data-lucide="monitor"></i>
-    </div>
+    <div class="logo-icon"><i data-lucide="monitor"></i></div>
     <h1>Media Hub</h1>
   </div>
   <div class="clock" id="clock"></div>
@@ -230,76 +167,79 @@ h1 {
   <div class="temp-text" id="statusText">Idle</div>
 </div>
 
-<!-- DISCOVER (MOVED TO TOP) -->
+<!-- SEARCH -->
+<div class="section">
+  <div class="section-label">Search IMDB</div>
+  <div class="search-row">
+    <input
+      type="text"
+      id="imdbSearch"
+      class="search-input"
+      placeholder="Iron Man 2, The Dark Knight…"
+    />
+    <button class="search-btn" id="imdbSearchBtn">
+      <i data-lucide="search" style="width:16px;height:16px;stroke:var(--muted);stroke-width:1.6;"></i>
+      Search
+    </button>
+  </div>
+</div>
+
+<!-- DISCOVER -->
 <div class="section">
   <div class="section-label">Discover</div>
-
   <div class="discover-grid">
-
     <a class="discover-card" href="https://www.youtube.com">
       <i class="icon" data-lucide="play"></i>
       <div class="label">YouTube</div>
       <div class="sub">Videos</div>
     </a>
-
     <a class="discover-card" href="https://open.spotify.com">
       <i class="icon" data-lucide="music"></i>
       <div class="label">Spotify</div>
       <div class="sub">Audio</div>
     </a>
-
     <a class="discover-card" href="https://streamex.sh/">
       <i class="icon" data-lucide="search"></i>
       <div class="label">StreamEx</div>
       <div class="sub">Browse</div>
     </a>
-
     <a class="discover-card" href="https://streamex.sh/collections">
       <i class="icon" data-lucide="folder"></i>
       <div class="label">Collections</div>
       <div class="sub">Movies</div>
     </a>
-
     <a class="discover-card" href="https://www.imdb.com">
       <i class="icon" data-lucide="list"></i>
       <div class="label">IMDB</div>
       <div class="sub">Lists</div>
     </a>
-
   </div>
 </div>
 
-<!-- STREAMING (MOVED DOWN) -->
+<!-- STREAMING -->
 <div class="section">
   <div class="section-label">Streaming</div>
-
   <div class="stream-grid">
-
     <a class="stream-card" href="https://www.netflix.com">
       <i class="icon" data-lucide="clapperboard"></i>
       <div class="label">Netflix</div>
     </a>
-
     <a class="stream-card" href="https://www.hulu.com">
       <i class="icon" data-lucide="tv"></i>
       <div class="label">Hulu</div>
     </a>
-
     <a class="stream-card" href="https://www.max.com">
       <i class="icon" data-lucide="zap"></i>
       <div class="label">Max</div>
     </a>
-
     <a class="stream-card" href="https://www.disneyplus.com">
       <i class="icon" data-lucide="sparkles"></i>
       <div class="label">Disney+</div>
     </a>
-
   </div>
 </div>
 
 </div>
-
 <script>
 /* CLOCK */
 function updateClock() {
@@ -314,45 +254,36 @@ updateClock();
 /* ICONS */
 lucide.createIcons();
 
-/* SIMULATED TEMP (replace with real Pi data later) */
-function getTemp() {
-  // replace this with real sensor later
-  return 35 + Math.random() * 25;
-}
-
+/* TEMP */
+function getTemp() { return 35 + Math.random() * 25; }
 function updateTemp() {
   const t = getTemp();
-
-  const dot = document.getElementById("tempDot");
-  const text = document.getElementById("tempText");
+  const dot    = document.getElementById("tempDot");
+  const text   = document.getElementById("tempText");
   const status = document.getElementById("statusText");
-
   text.textContent = `CPU: ${t.toFixed(1)}°C`;
-
-  let color = "--cool";
-  let label = "Idle";
-
-  if (t < 45) {
-    color = "--cool";
-    label = "Idle";
-  } else if (t < 60) {
-    color = "--good";
-    label = "Active";
-  } else if (t < 75) {
-    color = "--warm";
-    label = "Warm";
-  } else {
-    color = "--hot";
-    label = "Hot / Overclocked";
-  }
-
+  let color = "--cool", label = "Idle";
+  if      (t < 45) { color = "--cool"; label = "Idle"; }
+  else if (t < 60) { color = "--good"; label = "Active"; }
+  else if (t < 75) { color = "--warm"; label = "Warm"; }
+  else             { color = "--hot";  label = "Hot / Overclocked"; }
   dot.style.background = `var(${color})`;
   status.textContent = label;
 }
-
 setInterval(updateTemp, 2000);
 updateTemp();
-</script>
 
+/* IMDB SEARCH */
+function imdbSearch() {
+  const val = document.getElementById('imdbSearch').value.trim();
+  if (!val) return;
+  const query = val.toLowerCase().replace(/\s+/g, '+');
+  window.location.href = 'https://streamex.sh/search?query=' + query;
+}
+document.getElementById('imdbSearchBtn').addEventListener('click', imdbSearch);
+document.getElementById('imdbSearch').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') imdbSearch();
+});
+</script>
 </body>
 </html>
