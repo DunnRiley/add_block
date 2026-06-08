@@ -8,76 +8,120 @@
       console.warn("CyberGuard: suppressed blank window.open()");
       return null;
     }
-    // Force into same tab — background.js will close it if suspicious
     return originalOpen.call(window, url, "_self", "");
   };
 
   // ── 2. Detect & dismiss ad overlays on click ─────────────────────────────
-  // Streaming sites inject invisible full-screen divs that hijack clicks.
-  // Strategy: on ANY click, walk up the DOM from the clicked element and
-  // check if any ancestor looks like an ad overlay. If found, remove it
-  // from the DOM entirely (more reliable than reloading).
+  // FIX: skip YouTube's own player elements immediately to avoid walking
+  //      the whole ancestor chain on every click inside the video player.
+  const SAFE_HOSTS = ["youtube.com", "youtu.be", "netflix.com", "twitch.tv"];
+  const onSafeSite = SAFE_HOSTS.some(h => location.hostname.includes(h));
+
+  // FIX: tags we should never remove
+  const SAFE_TAGS = new Set(["VIDEO","IFRAME","BUTTON","INPUT","A","SELECT",
+                              "TEXTAREA","NAV","HEADER","FOOTER","MAIN"]);
 
   function looksLikeAdOverlay(el) {
     if (!el || el === document.body || el === document.documentElement) return false;
+    if (SAFE_TAGS.has(el.tagName)) return false;
 
-    const tag = el.tagName;
-    // Never touch actual media or interactive elements
-    if (["VIDEO", "IFRAME", "BUTTON", "INPUT", "A", "SELECT"].includes(tag)) return false;
+    // FIX: cheap attribute-only check first — avoids triggering layout reflow.
+    // Only call getComputedStyle / getBoundingClientRect if it passes these.
+    const styleAttr = el.getAttribute("style") || "";
+    const isLikelyFixed =
+      styleAttr.includes("fixed") ||
+      styleAttr.includes("absolute") ||
+      (parseInt(el.style.zIndex) || 0) > 50;
 
+    if (!isLikelyFixed) return false;   // ← fast exit for 95 % of elements
+
+    // Now it's worth paying for the full style read
     const style = window.getComputedStyle(el);
-    const rect = el.getBoundingClientRect();
+    const pos = style.position;
+    if (pos !== "fixed" && pos !== "absolute") return false;
 
-    const isPositioned = style.position === "fixed" || style.position === "absolute";
-    const isBigEnough = rect.width > window.innerWidth * 0.5 || rect.height > window.innerHeight * 0.5;
+    const zIndex = parseInt(style.zIndex) || 0;
+    if (zIndex <= 50) return false;
+
+    // Only call getBoundingClientRect when we've already committed to checking
+    const rect = el.getBoundingClientRect();
+    const isBigEnough =
+      rect.width  > window.innerWidth  * 0.5 ||
+      rect.height > window.innerHeight * 0.5;
+    if (!isBigEnough) return false;
+
     const isInvisibleOrTransparent =
       style.opacity === "0" ||
       style.backgroundColor === "transparent" ||
-      style.backgroundColor === "rgba(0, 0, 0, 0)" ||
-      style.pointerEvents === "all";
-    const hasHighZIndex = (parseInt(style.zIndex) || 0) > 50;
+      style.backgroundColor === "rgba(0, 0, 0, 0)";
+
     const hasAdLink =
       el.hasAttribute("onclick") ||
       (el.dataset && Object.keys(el.dataset).some(k => /ad|click|track|zone/i.test(k)));
 
-    return isPositioned && isBigEnough && (isInvisibleOrTransparent || hasHighZIndex || hasAdLink);
+    return isInvisibleOrTransparent || hasAdLink;
   }
 
   document.addEventListener("click", function (e) {
-    // Walk up the DOM tree from the clicked element
+    // FIX: on safe streaming sites, cap ancestor walk at 8 levels to avoid
+    //      traversing YouTube's deep player shadow-DOM on every click.
+    const MAX_WALK = onSafeSite ? 8 : 20;
     let el = e.target;
-    while (el && el !== document.body) {
+    let depth = 0;
+
+    while (el && el !== document.body && depth < MAX_WALK) {
       if (looksLikeAdOverlay(el)) {
         e.stopPropagation();
         e.preventDefault();
         console.warn("CyberGuard: removed ad overlay element", el);
-        // Remove it from the DOM so it can't fire again
         el.remove();
         return;
       }
       el = el.parentElement;
+      depth++;
     }
-  }, true); // capture phase
+  }, true);
 
   // ── 3. Proactively scan & remove known ad overlay patterns on page load ──
-  // Runs after DOM is ready and removes suspicious overlays before you click.
+  // FIX: narrow the CSS selector so we only look at fixed/absolute elements
+  //      with high z-index — not every div/span/a on the page.
+  let sweepScheduled = false;   // throttle flag
+
   function sweepOverlays() {
-    const candidates = document.querySelectorAll("div, span, a");
+    if (sweepScheduled) return;
+    sweepScheduled = true;
+    setTimeout(() => { sweepScheduled = false; }, 2000); // max once per 2 s
+
+    // FIX: querySelectorAll with a compound selector is far cheaper than
+    //      fetching all divs/spans and computing styles in JS.
+    // We still have to call getComputedStyle here, but on far fewer nodes.
+    const candidates = document.querySelectorAll(
+      "div[style*='position:fixed'], div[style*='position: fixed']," +
+      "div[style*='position:absolute'], div[style*='position: absolute']"
+    );
+
     candidates.forEach(el => {
       if (!document.contains(el)) return;
-      const style = window.getComputedStyle(el);
-      const rect = el.getBoundingClientRect();
-      const zIndex = parseInt(style.zIndex) || 0;
+      if (SAFE_TAGS.has(el.tagName)) return;
 
-      const isFixed = style.position === "fixed";
-      const isLarge = rect.width > window.innerWidth * 0.8 && rect.height > window.innerHeight * 0.8;
-      const isHighZ = zIndex > 1000;
+      const style = window.getComputedStyle(el);
+      const zIndex = parseInt(style.zIndex) || 0;
+      if (zIndex <= 1000) return;   // only extreme z-index overlays
+
+      const rect = el.getBoundingClientRect();
+      const isLarge =
+        rect.width  > window.innerWidth  * 0.8 &&
+        rect.height > window.innerHeight * 0.8;
+      if (!isLarge) return;
+
       const isTransparent =
         style.backgroundColor === "transparent" ||
         style.backgroundColor === "rgba(0, 0, 0, 0)";
-      const isNotContent = el.children.length === 0 || el.querySelectorAll("video,img").length === 0;
+      const isNotContent =
+        el.children.length === 0 ||
+        el.querySelectorAll("video,img").length === 0;
 
-      if (isFixed && isLarge && isHighZ && isTransparent && isNotContent) {
+      if (isTransparent && isNotContent) {
         console.warn("CyberGuard: proactively removed overlay", el);
         el.remove();
       }
@@ -90,7 +134,6 @@
     sweepOverlays();
   }
 
-  // Run again after a short delay since ads often inject after page load
   setTimeout(sweepOverlays, 1500);
   setTimeout(sweepOverlays, 4000);
 
