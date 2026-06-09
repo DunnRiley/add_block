@@ -101,14 +101,20 @@
     );
 
     candidates.forEach(el => {
-      if (!document.contains(el)) return;
+      if (!el.isConnected) return;
       if (SAFE_TAGS.has(el.tagName)) return;
 
-      const style = window.getComputedStyle(el);
-      const zIndex = parseInt(style.zIndex) || 0;
-      if (zIndex <= 1000) return;   // only extreme z-index overlays
+      let style, rect;
+      try {
+        style = window.getComputedStyle(el);
+        rect  = el.getBoundingClientRect();
+      } catch (e) {
+        return; // node detached between isConnected check and style read
+      }
 
-      const rect = el.getBoundingClientRect();
+      const zIndex = parseInt(style.zIndex) || 0;
+      if (zIndex <= 1000) return;
+
       const isLarge =
         rect.width  > window.innerWidth  * 0.8 &&
         rect.height > window.innerHeight * 0.8;
@@ -122,8 +128,8 @@
         el.querySelectorAll("video,img").length === 0;
 
       if (isTransparent && isNotContent) {
-        console.warn("CyberGuard: proactively removed overlay", el);
-        el.remove();
+        el.remove(); // remove first
+        console.warn("CyberGuard: proactively removed overlay"); // log after, no el reference
       }
     });
   }

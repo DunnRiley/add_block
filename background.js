@@ -10,6 +10,52 @@ chrome.commands.onCommand.addListener((command) => {
   }
 });
 
+// ── 3. Close script-opened popup tabs — NO RELOAD of opener ──────────────────
+chrome.tabs.onCreated.addListener((tab) => {
+  if (tab.openerTabId === undefined) return;
+
+  const url = tab.pendingUrl || tab.url || "";
+
+  // Act immediately if we already know the URL (pendingUrl is set synchronously)
+  if (url && (url === "about:blank" || url === "" || isSuspicious(url))) {
+    chrome.tabs.remove(tab.id);
+    logEntry("popup-blocked", url || "(blank popup)");
+    return;
+    // ↑ NO reload of opener — reloading causes the page flicker you noticed
+  }
+
+  // pendingUrl wasn't available yet (rare) — minimal fallback delay
+  setTimeout(() => {
+    chrome.tabs.get(tab.id, (updatedTab) => {
+      if (chrome.runtime.lastError) return;
+      const finalUrl = updatedTab.pendingUrl || updatedTab.url || "";
+      if (!finalUrl || finalUrl === "about:blank" || isSuspicious(finalUrl)) {
+        chrome.tabs.remove(tab.id, () => {
+          logEntry("popup-blocked", finalUrl || "(blank popup)");
+          // No reload here either
+        });
+      }
+    });
+  }, 0);  // 0ms instead of 300ms — next tick, before paint
+});
+
+// ── 4. Close script-opened popup windows — synchronous, no reload ────────────
+chrome.windows.onCreated.addListener((win) => {
+  if (win.type !== "popup") return;
+
+  chrome.tabs.query({ windowId: win.id }, (tabs) => {
+    for (const tab of tabs) {
+      const url = tab.pendingUrl || tab.url || "";
+      if (!url || url === "about:blank" || isSuspicious(url)) {
+        chrome.windows.remove(win.id);
+        logEntry("popup-window-blocked", url || "(blank)");
+        // ↑ No reload of the triggering tab — that was causing your page reloads
+        return;
+      }
+    }
+  });
+});
+
 // ── Pattern-based redirect blocking ──────────────────────────────────────────
 // These URL path patterns appear across MANY rotating domains (v2006.com,
 // u-tk.com, wvdme.com, 073m.com, etc). Blocking the path is more reliable
@@ -29,6 +75,9 @@ const suspiciousDomains = [
   "bit.ly", "tinyurl.com", "adf.ly", "shorte.st", "ouo.io",
   "linkvertise.com", "exe.io", "bc.vc", "sh.st", "fumacrom.com",
   "shrink.me", "earnow.online", "gplinks.in", "clk.sh",
+  "zerodrifts.com",
+  "rostelshute.shop",
+  "yh.rostelshute.shop",
 
   // Aggressive ad/pop networks
   "popads.net", "popcash.net", "propellerads.com", "adsterra.com",
