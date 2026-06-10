@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "CyberGuard",
-  "version": "1.4",
-  "description": "Blocks ads, malicious redirects, popup windows, and Xbox controller support",
+  "version": "2.0",
+  "description": "Advanced ad blocker with redirect protection, popup blocking, and Xbox controller support",
   "permissions": [
     "declarativeNetRequest",
     "declarativeNetRequestWithHostAccess",
@@ -10,7 +10,10 @@
     "tabs",
     "windows",
     "storage",
-    "scripting"
+    "scripting",
+    "webNavigation",
+    "webRequest",
+    "webRequestBlocking"
   ],
   "host_permissions": ["<all_urls>"],
   "background": {
