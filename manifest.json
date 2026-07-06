@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CyberGuard",
-  "version": "2.0",
+  "version": "2.1",
   "description": "Advanced ad blocker with redirect protection, popup blocking, and Xbox controller support",
   "permissions": [
     "declarativeNetRequest",
@@ -11,9 +11,7 @@
     "windows",
     "storage",
     "scripting",
-    "webNavigation",
-    "webRequest",
-    "webRequestBlocking"
+    "webNavigation"
   ],
   "host_permissions": ["<all_urls>"],
   "background": {
@@ -31,15 +29,15 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content_script.js", "ws_client.js"],
-      "run_at": "document_idle",
-      "all_frames": false
-    },
-    {
-      "matches": ["<all_urls>"],
       "js": ["content_script.js"],
       "run_at": "document_start",
       "all_frames": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content_script.js", "ws_client.js"],
+      "run_at": "document_idle",
+      "all_frames": false
     }
   ],
   "declarative_net_request": {
