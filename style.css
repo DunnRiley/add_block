@@ -193,6 +193,90 @@ header {
 .search-btn:hover { filter: brightness(1.15); }
 .search-btn:active { transform: scale(0.96); }
 
+/* ── Sports ── */
+.sport-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.sport-card-wrap { position: relative; }
+
+.sport-card {
+  position: relative;
+  width: 100%;
+  background: #0d0d1f;
+  border: 1px solid #1e1e3a;
+  border-radius: 12px;
+  padding: 22px 10px 18px;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 6px;
+  text-decoration: none; color: #f0f0f0;
+  font-family: 'Space Grotesk', sans-serif;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+}
+.sport-card::before {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--c, #ff4080);
+}
+.sport-card::after {
+  content: "";
+  position: absolute; bottom: 0; left: 0; right: 0; height: 55%;
+  background: linear-gradient(to top, var(--glow, rgba(255,64,128,0.07)), transparent);
+}
+.sport-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--c, #ff4080);
+  box-shadow: 0 0 20px var(--glow, rgba(255,64,128,0.12));
+}
+.sport-card:active { transform: scale(0.97); }
+
+.sp-icon { font-size: 1.6rem; position: relative; z-index: 1; }
+.sp-label {
+  font-size: 0.88rem; font-weight: 700;
+  position: relative; z-index: 1;
+}
+.sp-sub {
+  font-size: 0.62rem; color: #55557a;
+  font-family: 'Space Mono', monospace;
+  position: relative; z-index: 1;
+}
+
+.sport-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0; right: 0;
+  background: #0d0d1f;
+  border: 1px solid #2a2a4a;
+  border-radius: 10px;
+  padding: 8px;
+  z-index: 30;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+}
+.sport-dropdown.open { display: block; }
+
+.sport-dropdown-title {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: #4a4a6a;
+  padding: 6px 10px 8px;
+}
+
+.sport-dropdown a {
+  display: block;
+  padding: 9px 10px;
+  border-radius: 6px;
+  color: #d0d0e8;
+  text-decoration: none;
+  font-size: 0.78rem;
+  transition: background 0.1s;
+}
+.sport-dropdown a:hover { background: #1a1a35; color: #fff; }
+
 /* ── Streaming service cards ── */
 .stream-grid {
   display: grid;
@@ -290,4 +374,10 @@ header {
 .disc-sub {
   font-size: 0.65rem; color: #3a3a5a;
   font-family: 'Space Mono', monospace; margin-top: 2px;
+}
+
+/* ── Small screens: keep sport/stream cards from feeling cramped ── */
+@media (max-width: 480px) {
+  .sport-grid { gap: 8px; }
+  .sport-card { padding: 16px 6px 12px; }
 }
