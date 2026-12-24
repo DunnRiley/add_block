@@ -105,7 +105,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
     const entry = KEY_MAP[e.code];
-    if (!entry) return;
+    if (!entry || !getVideo()) return; // leave keys alone without a video
     e.preventDefault();
     e.stopPropagation();
 

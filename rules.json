@@ -40,7 +40,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*v2006.com*",
+      "urlFilter": "||v2006.com^",
       "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest"]
     }
   },
@@ -49,7 +49,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*u-tk.com*",
+      "urlFilter": "||u-tk.com^",
       "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest"]
     }
   },
@@ -58,7 +58,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*wvdme.com*",
+      "urlFilter": "||wvdme.com^",
       "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest"]
     }
   },
@@ -67,7 +67,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*073m.com*",
+      "urlFilter": "||073m.com^",
       "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest"]
     }
   },
@@ -76,7 +76,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*zerodrifts.com*",
+      "urlFilter": "||zerodrifts.com^",
       "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest"]
     }
   },
@@ -85,7 +85,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*rostelshute.shop*",
+      "urlFilter": "||rostelshute.shop^",
       "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest"]
     }
   },
@@ -94,7 +94,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*popads.net*",
+      "urlFilter": "||popads.net^",
       "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest"]
     }
   },
@@ -103,7 +103,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*propellerads.com*",
+      "urlFilter": "||propellerads.com^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },
@@ -112,7 +112,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*adsterra.com*",
+      "urlFilter": "||adsterra.com^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },
@@ -121,7 +121,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*monetag.com*",
+      "urlFilter": "||monetag.com^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },
@@ -130,7 +130,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*exoclick.com*",
+      "urlFilter": "||exoclick.com^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },
@@ -139,7 +139,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*doubleclick.net*",
+      "urlFilter": "||doubleclick.net^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },
@@ -148,7 +148,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*googlesyndication.com*",
+      "urlFilter": "||googlesyndication.com^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },
@@ -157,7 +157,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*adnxs.com*",
+      "urlFilter": "||adnxs.com^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },
@@ -166,7 +166,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*taboola.com*",
+      "urlFilter": "||taboola.com^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },
@@ -175,7 +175,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*outbrain.com*",
+      "urlFilter": "||outbrain.com^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },
@@ -184,7 +184,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*popcash.net*",
+      "urlFilter": "||popcash.net^",
       "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest"]
     }
   },
@@ -193,7 +193,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*trafficjunky.net*",
+      "urlFilter": "||trafficjunky.net^",
       "resourceTypes": ["main_frame", "sub_frame", "script", "xmlhttprequest"]
     }
   },
@@ -202,7 +202,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*yllix.com*",
+      "urlFilter": "||yllix.com^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },
@@ -211,7 +211,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*hilltopads.net*",
+      "urlFilter": "||hilltopads.net^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },
@@ -220,7 +220,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*criteo.com*",
+      "urlFilter": "||criteo.com^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },
@@ -229,7 +229,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*media.net*",
+      "urlFilter": "||media.net^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },
@@ -238,7 +238,7 @@
     "priority": 2,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "*juicyads.com*",
+      "urlFilter": "||juicyads.com^",
       "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame"]
     }
   },

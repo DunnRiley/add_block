@@ -8,7 +8,7 @@
     "youtube.com", "youtu.be", "netflix.com", "twitch.tv", "vimeo.com",
     "hulu.com", "disneyplus.com", "max.com", "primevideo.com", "peacocktv.com",
   ];
-  const onSafeSite = SAFE_HOSTS.some(h => location.hostname.includes(h));
+  const onSafeSite = SAFE_HOSTS.some(h => (location.hostname === h || location.hostname.endsWith("." + h)));
 
   const SAFE_TAGS = new Set([
     "VIDEO","IFRAME","BUTTON","INPUT","A","SELECT","TEXTAREA",
@@ -18,20 +18,21 @@
 
   const BAD_URL_RE = /pop(?:up|under|ad)|clickthru|(?:go|click)\.php|(?:v2006|u-tk|wvdme|073m)\.com/i;
 
-  // ── 1. Suppress window.open ad popups ────────────────────────────────────
-  const _open = window.open;
-  window.open = function (url, target, features) {
-    if (!url || url === "" || url === "about:blank") return null;
-    if (BAD_URL_RE.test(url)) return null;
-    return _open.call(window, url, "_self", ""); // force same-tab, kills popunders
-  };
-
   // ── 2. Core overlay detector ──────────────────────────────────────────────
   // Returns true if el looks like an injected ad overlay.
   // Called from both the MutationObserver (on new nodes) and the sweep.
   function isAdOverlay(el, { requireLargeViewport = false } = {}) {
     if (!el || !el.isConnected) return false;
     if (el === document.body || el === document.documentElement) return false;
+    if (onSafeSite || location.protocol === "file:") return false;
+
+    // Invisible full-screen link or frame: a classic click trap
+    if (el.tagName === "A" || el.tagName === "IFRAME") {
+      const s = getComputedStyle(el), r = el.getBoundingClientRect();
+      return (s.position === "fixed" || s.position === "absolute") &&
+        parseFloat(s.opacity) < 0.1 && parseInt(s.zIndex) > 50 &&
+        r.width > innerWidth * 0.8 && r.height > innerHeight * 0.8;
+    }
     if (SAFE_TAGS.has(el.tagName)) return false;
 
     const cls = (el.className || "").toString();
@@ -72,7 +73,7 @@
     // Size gate — observer uses 30% threshold, sweep uses 50% to be safer
     const minCoverage = requireLargeViewport ? 0.5 : 0.3;
     const coversScreen =
-      rect.width  > window.innerWidth  * minCoverage ||
+      rect.width  > window.innerWidth  * minCoverage &&
       rect.height > window.innerHeight * minCoverage;
     if (!coversScreen) return false;
 

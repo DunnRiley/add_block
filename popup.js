@@ -31,8 +31,10 @@ chrome.storage.local.get(["logs", "stats"], (data) => {
         <span class="tag">${label}</span>
         <span class="time">${log.time}</span>
       </div>
-      <div class="url" title="${log.url}">${log.url}</div>
+      <div class="url" ></div>
     `;
+    item.querySelector(".url").textContent = log.url;
+    item.querySelector(".url").title = log.url;
     list.appendChild(item);
   });
 });
@@ -51,4 +53,19 @@ document.getElementById("remoteBtn").addEventListener("click", () => {
     height: 520
   });
   window.close();
+});
+
+// Allow or un-allow the current site
+chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+  const btn = document.getElementById("allowBtn");
+  if (!tab?.url?.startsWith("http")) { btn.style.display = "none"; return; }
+  const host = new URL(tab.url).hostname;
+  chrome.storage.local.get("allowlist", ({ allowlist = [] }) => {
+    const on = allowlist.includes(host);
+    btn.textContent = (on ? "Remove " : "Allow ") + host;
+    btn.onclick = () => {
+      const next = on ? allowlist.filter(h => h !== host) : [...allowlist, host];
+      chrome.storage.local.set({ allowlist: next }, () => window.close());
+    };
+  });
 });

@@ -52,12 +52,8 @@
     <h1>🛡️ CyberGuard Blocked This</h1>
     <p>You were about to be redirected to a suspicious site.</p>
     <div id="blocked-url"></div>
-    <button onclick="history.back()">← Go Back</button>
+    <button id="back">← Go Back</button>
   </div>
-  <script>
-    const params = new URLSearchParams(window.location.search);
-    const url = params.get("url");
-    if (url) document.getElementById("blocked-url").textContent = url;
-  </script>
+  <script src="blocked.js"></script>
 </body>
 </html>

@@ -13,7 +13,6 @@ const suspiciousPatterns = [
   /revcontent\.biz/,
   /revcontent\.com\/i\//,
   /[?&](?:tid|pid|clickid|subid)=[a-f0-9]{16,}/i,
-  /\/(?:track|impression|view)\//i,
   /\/sbx\/c\//,
   /limited-deal\.html/,
   /[?&]an=gn&cid=/,
@@ -38,6 +37,23 @@ const safeDomains = [
   "wikipedia.org", "cloudflare.com", "discord.com", "spotify.com",
 ];
 
+// Sites you trust. You can also add them with the button in the popup.
+let allowlist = [];
+chrome.storage.local.get("allowlist", d => { allowlist = d.allowlist || []; });
+chrome.storage.onChanged.addListener(c => {
+  if (c.allowlist) allowlist = c.allowlist.newValue || [];
+});
+
+const matches = (host, list) => list.some(d => host === d || host.endsWith("." + d));
+const hostOf = url => { try { return new URL(url).hostname; } catch { return ""; } };
+
+// Your own pages: local files and your home network
+function isMyHub(url) {
+  if (!url) return false;
+  if (url.startsWith("file:")) return true;
+  return /^(localhost|127(\.\d+){3}|192\.168(\.\d+){2}|10(\.\d+){3})$/.test(hostOf(url));
+}
+
 function isSuspicious(url) {
   if (!url) return false;
   try {
@@ -54,13 +70,15 @@ function isSuspicious(url) {
       return true;
     }
 
+    if (matches(hostname, allowlist)) return false;
+
     // Block by URL pattern
     if (suspiciousPatterns.some(p => p.test(url))) {
       return true;
     }
 
     // Block bare IP addresses (not localhost)
-    if (/^https?:\/\/(?!127\.|192\.168\.|10\.|172\.)(?:\d{1,3}\.){3}\d{1,3}/.test(url)) {
+    if (/^https?:\/\/(?!127\.|192\.168\.|10\.|172\.(?:1[6-9]|2\d|3[01])\.)(?:\d{1,3}\.){3}\d{1,3}/.test(url)) {
       return true;
     }
 
@@ -76,176 +94,30 @@ function isSuspicious(url) {
   }
 }
 
-// ── Learned pattern system ────────────────────────────────────────────────────
-const LEARN_THRESHOLD = 3;
-let learnedPatterns = new Set();
-let patternHits = new Map();
-
-function learnPattern(url) {
-  const candidates = [
-    url.match(/[?&]([a-z]{2,8})=([a-f0-9]{16,})/i),
-    url.match(/\/go(?:[0-9]+)\//i),
-    url.match(/\/click(?:[0-9]+)\//i),
-  ];
-  for (const m of candidates) {
-    if (!m) continue;
-    const hit = m[0];
-    if (hit.length < 6 || hit.length > 40) continue;
-    const hits = (patternHits.get(hit) || 0) + 1;
-    patternHits.set(hit, hits);
-    if (hits >= LEARN_THRESHOLD && !learnedPatterns.has(hit)) {
-      learnedPatterns.add(hit);
-      const escaped = hit.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      suspiciousPatterns.push(new RegExp(escaped, 'i'));
-      saveLearnedPatterns();
-    }
-  }
-}
-
-function saveLearnedPatterns() {
-  chrome.storage.local.set({
-    learnedPatterns: Array.from(learnedPatterns),
-    patternHits: Object.fromEntries(patternHits),
-  });
-}
-
-function loadLearnedPatterns() {
-  chrome.storage.local.get(["learnedPatterns", "patternHits"], (data) => {
-    if (data.learnedPatterns) {
-      learnedPatterns = new Set(data.learnedPatterns);
-      for (const p of learnedPatterns) {
-        const escaped = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        suspiciousPatterns.push(new RegExp(escaped, 'i'));
-      }
-    }
-    if (data.patternHits) {
-      patternHits = new Map(Object.entries(data.patternHits));
-    }
-  });
-}
-
-// ── webNavigation: catch redirects BEFORE the page commits ───────────────────
-// onBeforeNavigate fires early enough to abort by navigating away immediately.
-// It can't return {cancel:true} in MV3, but updating the tab URL synchronously
-// beats the navigation because the committed URL hasn't changed yet.
-
-const handledNavs = new Map(); // tabId → timestamp, prevents double-firing
-
-chrome.webNavigation.onBeforeNavigate.addListener((details) => {
-  // Only act on top-level (main frame) navigations
-  if (details.frameId !== 0) return;
-
-  const url = details.url;
-  if (!isSuspicious(url)) return;
-
-  // Debounce: ignore if we already handled this tab within 500ms
-  const now = Date.now();
-  const last = handledNavs.get(details.tabId) || 0;
-  if (now - last < 500) return;
-  handledNavs.set(details.tabId, now);
-
-  learnPattern(url);
+// ── Navigation blocking: one listener, shows blocked.html ────────────────────
+chrome.webNavigation.onBeforeNavigate.addListener(({ frameId, tabId, url }) => {
+  if (frameId !== 0 || !isSuspicious(url)) return;
   logEntry("redirect", url);
-  console.warn("CyberGuard: blocked navigation →", url);
-
-  // Immediately navigate away — this races against (and wins over) the
-  // pending navigation because we update before it commits.
-  chrome.tabs.goBack(details.tabId, () => {
-    if (chrome.runtime.lastError) {
-      // No history: send to new tab page instead of leaving a blank/ad page
-      chrome.tabs.update(details.tabId, { url: "chrome://newtab" });
-    }
+  chrome.tabs.update(tabId, {
+    url: chrome.runtime.getURL("blocked.html") + "?url=" + encodeURIComponent(url),
   });
 }, { url: [{ schemes: ["http", "https"] }] });
 
-// ── webNavigation: also catch committed navigations that slipped through ──────
-// onCommitted fires after the page starts loading. If something bypassed
-// onBeforeNavigate (e.g. JS redirect after page load), catch it here.
-chrome.webNavigation.onCommitted.addListener((details) => {
-  if (details.frameId !== 0) return;
-  if (!isSuspicious(details.url)) return;
+// ── New tabs and windows opened by a page ────────────────────────────────────
+function allowNewTab(fromUrl, toUrl) {
+  if (isSuspicious(toUrl)) return false;
+  if (isMyHub(fromUrl)) return true;              // links on your own site
+  const from = hostOf(fromUrl), to = hostOf(toUrl);
+  if (!to) return false;                          // about:blank popups
+  if (matches(to, allowlist) || matches(to, safeDomains)) return true;
+  return matches(to, [from]) || matches(from, [to]); // same site
+}
 
-  const now = Date.now();
-  const last = handledNavs.get(details.tabId) || 0;
-  if (now - last < 500) return;
-  handledNavs.set(details.tabId, now);
-
-  learnPattern(details.url);
-  logEntry("redirect", details.url);
-  console.warn("CyberGuard: blocked committed navigation →", details.url);
-
-  chrome.tabs.goBack(details.tabId, () => {
-    if (chrome.runtime.lastError) {
-      chrome.tabs.update(details.tabId, { url: "chrome://newtab" });
-    }
-  });
-}, { url: [{ schemes: ["http", "https"] }] });
-
-// ── tabs.onUpdated: belt-and-suspenders fallback ──────────────────────────────
-// Catches JS-driven location.href changes that webNavigation may miss.
-const handledTabs = new Set();
-
-chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
-  if (!changeInfo.url) return;
-  if (!isSuspicious(changeInfo.url)) return;
-  if (handledTabs.has(tabId)) return;
-
-  handledTabs.add(tabId);
-  setTimeout(() => handledTabs.delete(tabId), 1000);
-
-  learnPattern(changeInfo.url);
-  logEntry("redirect", changeInfo.url);
-  console.warn("CyberGuard: blocked tab redirect →", changeInfo.url);
-
-  chrome.tabs.goBack(tabId, () => {
-    if (chrome.runtime.lastError) {
-      chrome.tabs.update(tabId, { url: "chrome://newtab" });
-    }
-  });
-});
-
-// ── Popup tab blocking — zero delay, no opener reload ────────────────────────
-chrome.tabs.onCreated.addListener((tab) => {
-  // Only intercept script-opened tabs (they have an openerTabId)
-  if (tab.openerTabId === undefined) return;
-
-  const url = tab.pendingUrl || tab.url || "";
-
-  // Act immediately if URL is already known
-  if (!url || url === "about:blank" || isSuspicious(url)) {
-    chrome.tabs.remove(tab.id);
+chrome.webNavigation.onCreatedNavigationTarget.addListener(({ sourceTabId, tabId, url }) => {
+  chrome.tabs.get(sourceTabId, source => {
+    if (chrome.runtime.lastError || allowNewTab(source.url, url)) return;
+    chrome.tabs.remove(tabId, () => void chrome.runtime.lastError);
     logEntry("popup-blocked", url || "(blank popup)");
-    return;
-  }
-
-  // Short fallback for tabs where pendingUrl wasn't populated yet
-  setTimeout(() => {
-    chrome.tabs.get(tab.id, (updated) => {
-      if (chrome.runtime.lastError) return; // already closed
-      const finalUrl = updated.pendingUrl || updated.url || "";
-      if (!finalUrl || finalUrl === "about:blank" || isSuspicious(finalUrl)) {
-        chrome.tabs.remove(tab.id);
-        logEntry("popup-blocked", finalUrl || "(blank popup)");
-        // No reload of opener — that was causing unnecessary page reloads
-      }
-    });
-  }, 0); // 0ms = next microtask, before browser paints the tab
-});
-
-// ── Popup window blocking ─────────────────────────────────────────────────────
-chrome.windows.onCreated.addListener((win) => {
-  if (win.type !== "popup") return;
-
-  chrome.tabs.query({ windowId: win.id }, (tabs) => {
-    for (const tab of tabs) {
-      const url = tab.pendingUrl || tab.url || "";
-      if (!url || url === "about:blank" || isSuspicious(url)) {
-        chrome.windows.remove(win.id);
-        logEntry("popup-window-blocked", url || "(blank)");
-        // No reload of triggering tab
-        return;
-      }
-    }
   });
 });
 
@@ -285,13 +157,4 @@ chrome.commands.onCommand.addListener((command) => {
   }
 });
 
-// ── Cleanup learned patterns hourly ──────────────────────────────────────────
-setInterval(() => {
-  for (const [pattern, hits] of patternHits.entries()) {
-    if (hits < LEARN_THRESHOLD) patternHits.delete(pattern);
-  }
-  saveLearnedPatterns();
-}, 3_600_000);
-
-loadLearnedPatterns();
 console.log("CyberGuard v2.1 started");
